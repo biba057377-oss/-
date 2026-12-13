@@ -49,6 +49,9 @@ const MOBS = {
 	"guard": ["Часовой", 150, 2.2, 7, 24, Color(0.15, 0.35, 0.55), 1.0],
 }
 const PLACES = {"Склад": Vector3(-35, 0, 25), "Заправка": Vector3(35, 0, -10), "Реактор": Vector3(10, 0, -40)}
+const GLB_HELD = {"ak": "ak", "semi": "sar", "drum": "thompson", "revolver": "revolver", "magnum": "revolver", "double": "shotgun_double", "pump": "shotgun_waterpipe",
+	"crossbow": "crossbow", "bow": "bow", "compound": "bow", "hatchet": "stone_hatchet", "mhatchet": "hatchet", "pick": "stone_pickaxe", "mpick": "pickaxe",
+	"rock": "rock", "torch": "torch", "med": "bandage", "plan": "building_plan"}
 const PIECES = ["Фундамент", "Стена", "Проём", "Дверь", "Потолок"]
 const OPTIONS = {
 	"tex": ["Текстуры", ["выкл", "низкие", "высокие"], [0, 32, 256]],
@@ -69,6 +72,8 @@ var sounds = {}
 var mats = {}
 var meshes = []
 var pack = {}
+var nodes = {}
+var glb_mats = []
 var noise
 var craft_screen
 var settings
@@ -104,6 +109,7 @@ var move_vec = Vector2.ZERO
 var save_timer = 0.0
 
 func _ready():
+	load_glb()
 	var env = Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color(0.55, 0.7, 0.85)
@@ -188,6 +194,8 @@ func apply_settings():
 	for m in mats.values():
 		m.albedo_texture = tex
 	noise = tex
+	for m in glb_mats:
+		m.albedo_texture = tex
 	for key in pack:
 		skin_pack(key)
 	for m in meshes:
@@ -252,9 +260,8 @@ func spawn(kind):
 			p.z += 18
 	if kind == "tree":
 		var t = body_at(p + Vector3(0, 2, 0), Vector3(0.6, 4, 0.6), kind, 5)
-		part(t, Vector3.ZERO, Vector3(0.2, 0.35, 4), Color(0.4, 0.27, 0.15), true)
-		part(t, Vector3(0, 2, 0), Vector3(0.0, 1.8, 2.6), Color(0.13, 0.32, 0.14), true)
-		part(t, Vector3(0, 3.3, 0), Vector3(0.0, 1.3, 2.2), Color(0.17, 0.38, 0.17), true)
+		var names = ["pine_0_near", "pine_1_near", "pine_2_near", "birch_0_near", "birch_1_near", "beech_0_near"]
+		glb(t, names[randi() % names.size()], Vector3(0, -2, 0), 0.7, randf() * TAU)
 	elif kind == "stone":
 		var s = body_at(p + Vector3(0, 0.6, 0), Vector3(1.4, 1.2, 1.4), kind, 5)
 		model(s, "stone_ore", Vector3.ZERO, 3.3)
@@ -263,10 +270,10 @@ func spawn(kind):
 		model(o, kind + "_ore", Vector3.ZERO, 2.8)
 	elif kind == "barrel":
 		var br = body_at(p + Vector3(0, 0.6, 0), Vector3(0.8, 1.2, 0.8), kind, 3)
-		model(br, "oil_barrel", Vector3.ZERO, 1.4)
+		glb(br, ["barrel", "barrel_blue", "barrel_fuel"][randi() % 3], Vector3(0, -0.6, 0), 1.2)
 	else:
 		var bush = body_at(p + Vector3(0, 0.4, 0), Vector3(0.8, 0.8, 0.8), kind, 1)
-		part(bush, Vector3.ZERO, Vector3(0.3, 0.45, 0.6), Color(0.2, 0.45, 0.18), true)
+		glb(bush, "bush_0", Vector3(0, -0.4, 0), 0.55)
 		for i in 3:
 			part(bush, Vector3(i * 0.2 - 0.2, 0.35, 0.1), Vector3(0.12, 0.12, 0.12), Color(0.8, 0.1, 0.2))
 
@@ -287,7 +294,8 @@ func monument(title, p):
 
 func crate(pos):
 	var c = solid(pos, Vector3(1.2, 1.0, 1.0), "crate", Color(0.5, 0.38, 0.18), 1)
-	part(c, Vector3(0, 0.3, 0), Vector3(1.24, 0.1, 1.04), Color(0.2, 0.2, 0.22))
+	c.get_child(1).queue_free()
+	glb(c, "crate_military" if randf() < 0.3 else "crate", Vector3(0, -0.5, 0))
 
 func spawn_mob(type):
 	var d = MOBS[type]
@@ -303,6 +311,10 @@ func spawn_mob(type):
 	var w = body_at(at + Vector3(0, h, 0), size, "wolf", d[1])
 	w.set_meta("type", type)
 	var col = d[5]
+	if type != "guard":
+		glb(w, "stag" if type == "deer" else type, Vector3(0, -h, 0), 1.15, PI)
+		wolves.append(w)
+		return
 	if type == "guard":
 		part(w, Vector3(0, 0.15, 0), Vector3(0.55, 0.75, 0.3), col)
 		part(w, Vector3(0, 0.7, 0), Vector3(0.32, 0.32, 0.32), Color(0.75, 0.56, 0.42))
@@ -341,6 +353,63 @@ func make_sound(kind):
 func play(k, pitch = 1.0):
 	sounds[k].pitch_scale = pitch
 	sounds[k].play()
+
+func load_glb():
+	for file in ["trees", "weap", "props", "barrels", "animals"]:
+		var scene = load("res://assets/glb/%s.glb" % file).instantiate()
+		for c in scene.get_children():
+			nodes[str(c.name)] = c
+			scene.remove_child(c)
+			c.owner = null
+		scene.free()
+
+func all_meshes(n, out):
+	if n is MeshInstance3D:
+		out.append(n)
+	for c in n.get_children():
+		all_meshes(c, out)
+	return out
+
+func bounds(n, at = Transform3D.IDENTITY):
+	var t = at * n.transform
+	var box = AABB()
+	var found = false
+	if n is MeshInstance3D:
+		box = t * n.mesh.get_aabb()
+		found = true
+	for c in n.get_children():
+		var b = bounds(c, t)
+		if b.has_volume():
+			box = box.merge(b) if found else b
+			found = true
+	return box
+
+# ground=true: ставит низ модели по центру в pos
+func glb(parent, id, pos, scale = 1.0, yaw = 0.0, ground = true):
+	var n = nodes[id].duplicate()
+	n.position = Vector3.ZERO
+	var holder = Node3D.new()
+	holder.add_child(n)
+	if ground:
+		var b = bounds(n)
+		n.position = -Vector3(b.get_center().x, b.position.y, b.get_center().z)
+	holder.scale = Vector3.ONE * scale
+	holder.rotation.y = yaw
+	holder.position = pos
+	for mi in all_meshes(n, []):
+		mi.visibility_range_end = opt("dist")
+		meshes.append(mi)
+		for i in mi.mesh.get_surface_count():
+			var m = mi.mesh.surface_get_material(i)
+			if m is BaseMaterial3D and not m in glb_mats:
+				m.vertex_color_use_as_albedo = true
+				m.cull_mode = BaseMaterial3D.CULL_DISABLED
+				m.uv1_triplanar = true
+				m.uv1_scale = Vector3(2, 2, 2)
+				m.albedo_texture = noise
+				glb_mats.append(m)
+	parent.add_child(holder)
+	return holder
 
 func pack_mat(key):
 	if not pack.has(key):
@@ -398,6 +467,15 @@ func equip(item):
 	var skin = Color(0.75, 0.56, 0.42)
 	part(g, Vector3(0.02, -0.14, 0.2), Vector3(0.09, 0.09, 0.32), skin)
 	part(g, Vector3(0, -0.1, 0.04), Vector3(0.11, 0.07, 0.09), skin)
+	if GLB_HELD.has(item):
+		glb(g, GLB_HELD[item], Vector3(-0.03, 0.02, 0.1), 1.0, 0.0, false)
+		g.rotation.x = 0.0 if GUNS.has(item) else -0.35
+		if item == "torch":
+			var l = OmniLight3D.new()
+			l.light_color = Color(1, 0.6, 0.3)
+			l.omni_range = 9
+			g.add_child(l)
+		return
 	if HELD.has(item):
 		if GUNS.has(item):
 			var long = item in ["ak", "semi", "double"]
@@ -797,9 +875,11 @@ func add_wall(w):
 		elif kind == "Потолок":
 			skin = ["wood_floor", 1.5, Vector3.ZERO]
 		elif kind == "Дверь":
-			skin = ["wood_door", 1.15, flat]
+			b.get_child(1).queue_free()
+			glb(b, "door_wood", Vector3(0, -1.3, 0))
 		elif kind.begins_with("wb"):
-			skin = ["workbench_t1", 1.3, Vector3.ZERO]
+			b.get_child(1).queue_free()
+			glb(b, "workbench" + kind.substr(2), Vector3(0, -0.5, 0))
 		if skin:
 			b.get_child(1).queue_free()
 			model(b, skin[0], Vector3.ZERO, skin[1], skin[2])
