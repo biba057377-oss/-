@@ -1,25 +1,71 @@
 extends Node3D
 
-const SAVE = "user://save.cfg"
-const RECIPES = {
-	"hatchet": ["Топор", {"wood": 30, "stone": 10}],
-	"pick": ["Кирка", {"wood": 30, "stone": 15}],
-	"pistol": ["Пистолет", {"wood": 20, "stone": 30}],
-	"rifle": ["Автомат", {"wood": 60, "stone": 60}],
-	"ammo": ["Патроны x20", {"stone": 10}],
-	"med": ["Бинт", {"berries": 3}],
+const SAVE = "user://save2.cfg"
+const CFG = "user://settings.cfg"
+# имя, урон, пауза, магазин, разброс, дробь, дальность, авто, длина, приклад, магазин-вид, оптика, верстак, дерево, металл, тон
+const GUNS = {
+	"ak": ["Автомат", 30, 0.13, 30, 0.025, 1, 80, true, 0.6, 1, 1, 0, 3, 200, 50, 1.0],
+	"carbine": ["Карабин", 25, 0.11, 30, 0.012, 1, 90, true, 0.62, 1, 1, 0, 3, 100, 60, 1.2],
+	"smg": ["ПП", 22, 0.09, 30, 0.03, 1, 60, true, 0.36, 1, 1, 0, 3, 50, 40, 1.5],
+	"drum": ["Барабанный ПП", 24, 0.12, 20, 0.03, 1, 60, true, 0.45, 1, 2, 0, 2, 100, 30, 1.1],
+	"scrapsmg": ["Кустарный ПП", 20, 0.1, 24, 0.04, 1, 50, true, 0.34, 0, 1, 0, 2, 60, 25, 1.4],
+	"semi": ["Полуавтомат", 40, 0.3, 16, 0.012, 1, 90, false, 0.65, 1, 1, 0, 2, 150, 40, 0.9],
+	"bolt": ["Болтовка", 90, 1.4, 4, 0.002, 1, 150, false, 0.8, 1, 0, 1, 3, 100, 80, 0.7],
+	"revolver": ["Револьвер", 30, 0.35, 8, 0.03, 1, 50, false, 0.26, 0, 2, 0, 1, 50, 10, 1.1],
+	"magnum": ["Магнум", 55, 0.5, 6, 0.02, 1, 60, false, 0.3, 0, 2, 0, 2, 50, 30, 0.8],
+	"pistol": ["Пистолет", 34, 0.18, 14, 0.025, 1, 50, false, 0.24, 0, 0, 0, 2, 30, 25, 1.3],
+	"pump": ["Помповик", 14, 0.9, 6, 0.07, 9, 30, false, 0.6, 1, 0, 0, 2, 150, 40, 0.55],
+	"double": ["Двустволка", 15, 0.3, 2, 0.09, 10, 25, false, 0.5, 1, 0, 0, 1, 150, 15, 0.5],
+	"crossbow": ["Арбалет", 60, 0.4, 1, 0.01, 1, 50, false, 0.45, 1, 3, 0, 1, 200, 10, 2.5],
+	"bow": ["Лук", 40, 0.7, 1, 0.02, 1, 45, false, 0.05, 0, 3, 0, 0, 200, 0, 3.0],
+	"compound": ["Блочный лук", 60, 0.9, 1, 0.01, 1, 60, false, 0.08, 0, 3, 0, 2, 100, 40, 2.8],
+	"rocket": ["Ракетница", 250, 1.5, 1, 0.005, 1, 100, false, 0.8, 0, 0, 0, 3, 300, 200, 0.3],
+	"flame": ["Огнемёт", 6, 0.08, 100, 0.12, 3, 8, true, 0.5, 0, 2, 0, 2, 100, 40, 0.4],
 }
-const NAMES = {"wood": "дер.", "stone": "кам.", "berries": "ягод"}
-const GUNS = {"pistol": [34, 0.35, 12, 0.03], "rifle": [25, 0.11, 30, 0.015]}
+const ITEMS = {
+	"rock": "Булыжник", "torch": "Факел", "hatchet": "Топор", "pick": "Кирка",
+	"mhatchet": "Метал. топор", "mpick": "Метал. кирка", "machete": "Мачете", "plan": "План стройки",
+	"med": "Бинт", "wb1": "Верстак 1", "wb2": "Верстак 2", "wb3": "Верстак 3",
+}
+# цена, секунды, нужный верстак
+const RECIPES = {
+	"torch": [{"wood": 30}, 2, 0], "hatchet": [{"wood": 200, "stone": 100}, 4, 0], "pick": [{"wood": 200, "stone": 100}, 4, 0],
+	"plan": [{"wood": 20}, 2, 0], "med": [{"cloth": 4}, 3, 0], "ammo": [{"metal": 10, "sulfur": 5}, 3, 0],
+	"wb1": [{"wood": 500, "stone": 100, "scrap": 50}, 6, 0], "wb2": [{"metal": 500, "scrap": 500}, 8, 1], "wb3": [{"metal": 1000, "scrap": 1250}, 10, 2],
+	"mhatchet": [{"wood": 100, "metal": 75}, 5, 1], "mpick": [{"wood": 100, "metal": 75}, 5, 1], "machete": [{"wood": 50, "metal": 50}, 4, 1],
+}
+const RES = {"wood": "Дерево", "stone": "Камень", "metal": "Металл", "sulfur": "Сера", "cloth": "Ткань", "meat": "Мясо", "scrap": "Скрап", "ammo": "Патроны"}
+const PIECES = ["Фундамент", "Стена", "Проём", "Дверь", "Потолок"]
+const OPTIONS = {
+	"tex": ["Текстуры", ["выкл", "низкие", "высокие"], [0, 32, 256]],
+	"scale": ["Разрешение 3D", ["50%", "75%", "100%"], [0.5, 0.75, 1.0]],
+	"dist": ["Дальность", ["ближняя", "средняя", "дальняя"], [45.0, 70.0, 130.0]],
+	"fps": ["Лимит FPS", ["30", "60", "90"], [30, 60, 90]],
+	"rate": ["Рейт добычи", ["x1", "x100", "x1000000"], [1, 100, 1000000]],
+	"sound": ["Звук", ["выкл", "тихо", "громко"], [-80.0, -14.0, 0.0]],
+}
 
-var res = {"wood": 0, "stone": 0, "berries": 0, "ammo": 0}
-var own = {"hand": true}
-var mag = {"pistol": 0, "rifle": 0}
+var cfg = {"tex": 1, "scale": 1, "dist": 1, "fps": 1, "rate": 2, "sound": 2}
+var res = {"wood": 0, "stone": 0, "metal": 0, "sulfur": 0, "cloth": 0, "meat": 0, "scrap": 0, "ammo": 0}
+var own = {"rock": 1, "torch": 1}
+var mag = {}
 var walls = []
+var queue = []
+var sounds = {}
+var mats = {}
+var meshes = []
+var noise
+var craft_screen
+var settings
+var tab = 0
+var piece = 0
+var clock = 0.0
+var swing = 0.0
+var flash
 var hp = 100.0
 var food = 100.0
 var water = 100.0
-var held = "hand"
+var held = "rock"
 var cooldown = 0.0
 var reloading = 0.0
 var player
@@ -32,7 +78,6 @@ var bag
 var info
 var msg
 var knob
-var shot
 var buttons = {}
 var wolves = []
 var cache = {}
@@ -44,8 +89,6 @@ var move_vec = Vector2.ZERO
 var save_timer = 0.0
 
 func _ready():
-	Engine.max_fps = 60
-	get_viewport().scaling_3d_scale = 0.8
 	var env = Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color(0.55, 0.7, 0.85)
@@ -66,6 +109,9 @@ func _ready():
 		spawn("tree")
 	for i in 35:
 		spawn("stone")
+	for kind in ["metal", "sulfur", "barrel"]:
+		for i in 12:
+			spawn(kind)
 	for i in 25:
 		spawn("berry")
 	player = CharacterBody3D.new()
@@ -84,13 +130,47 @@ func _ready():
 	add_child(player)
 	for i in 4:
 		spawn_wolf()
-	shot = AudioStreamPlayer.new()
-	shot.stream = make_shot()
-	add_child(shot)
+	for k in ["shot", "chop", "craft", "click", "reload", "wolf", "step"]:
+		var p = AudioStreamPlayer.new()
+		p.stream = make_sound(k)
+		p.max_polyphony = 4
+		add_child(p)
+		sounds[k] = p
+	var c = ConfigFile.new()
+	if c.load(CFG) == OK:
+		for k in cfg:
+			cfg[k] = c.get_value("s", k, cfg[k])
+	var fresh = not FileAccess.file_exists(SAVE)
 	load_game()
+	if fresh:
+		player.position = Vector3(0, 1, 52)
 	make_ui()
+	apply_settings()
 	equip(held)
 	show_screen(menu)
+
+func opt(k):
+	return OPTIONS[k][2][cfg[k]]
+
+func apply_settings():
+	Engine.max_fps = opt("fps")
+	get_viewport().scaling_3d_scale = opt("scale")
+	cam.far = opt("dist") + 20
+	AudioServer.set_bus_volume_db(0, opt("sound"))
+	var tex = null
+	if opt("tex") > 0:
+		var n = FastNoiseLite.new()
+		n.frequency = 0.08
+		var img = n.get_seamless_image(opt("tex"), opt("tex"))
+		img.adjust_bcs(1.6, 0.5, 1.0)
+		img.generate_mipmaps()
+		tex = ImageTexture.create_from_image(img)
+	for m in mats.values():
+		m.albedo_texture = tex
+	noise = tex
+	for m in meshes:
+		if is_instance_valid(m):
+			m.visibility_range_end = opt("dist")
 
 func part(parent, pos, size, color, round = false):
 	var key = str(size, color, round)
@@ -106,17 +186,21 @@ func part(parent, pos, size, color, round = false):
 		else:
 			m = BoxMesh.new()
 			m.size = size
-		var mat = StandardMaterial3D.new()
-		mat.albedo_color = color
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
-		m.material = mat
+		if not mats.has(color):
+			var mat = StandardMaterial3D.new()
+			mat.albedo_color = color
+			mat.albedo_texture = noise
+			mat.uv1_triplanar = true
+			mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
+			mats[color] = mat
+		m.material = mats[color]
 		cache[key] = m
 	var mi = MeshInstance3D.new()
 	mi.mesh = cache[key]
 	mi.position = pos
-	mi.visibility_range_end = 70.0
-	if size == Vector3(120, 1, 120):
-		mi.visibility_range_end = 0.0
+	if size.x < 100:
+		mi.visibility_range_end = opt("dist")
+		meshes.append(mi)
 	parent.add_child(mi)
 	return mi
 
@@ -149,6 +233,17 @@ func spawn(kind):
 	elif kind == "stone":
 		var s = body_at(p + Vector3(0, 0.6, 0), Vector3(1.4, 1.2, 1.4), kind, 5)
 		part(s, Vector3.ZERO, Vector3(0.5, 0.95, 1.2), Color(0.5, 0.5, 0.52), true)
+	elif kind == "metal" or kind == "sulfur":
+		var o = body_at(p + Vector3(0, 0.5, 0), Vector3(1.2, 1.0, 1.2), kind, 5)
+		var col = Color(0.6, 0.35, 0.2) if kind == "metal" else Color(0.85, 0.75, 0.2)
+		part(o, Vector3.ZERO, Vector3(0.35, 0.8, 1.0), Color(0.42, 0.4, 0.4), true)
+		for i in 4:
+			part(o, Vector3(cos(i * 1.6) * 0.45, i * 0.12 - 0.1, sin(i * 1.6) * 0.45), Vector3(0.28, 0.2, 0.28), col)
+	elif kind == "barrel":
+		var br = body_at(p + Vector3(0, 0.6, 0), Vector3(0.8, 1.2, 0.8), kind, 3)
+		part(br, Vector3.ZERO, Vector3(0.4, 0.4, 1.2), Color(0.2, 0.3, 0.55), true)
+		for y in [-0.3, 0.3]:
+			part(br, Vector3(0, y, 0), Vector3(0.43, 0.43, 0.08), Color(0.5, 0.25, 0.15), true)
 	else:
 		var bush = body_at(p + Vector3(0, 0.4, 0), Vector3(0.8, 0.8, 0.8), kind, 1)
 		part(bush, Vector3.ZERO, Vector3(0.3, 0.45, 0.6), Color(0.2, 0.45, 0.18), true)
@@ -167,14 +262,22 @@ func spawn_wolf():
 			part(w, Vector3(x, -0.4, z), Vector3(0.13, 0.4, 0.13), fur)
 	wolves.append(w)
 
-func make_shot():
+func make_sound(kind):
+	var p = {"shot": [0.18, 0, 1.0], "chop": [0.1, 180, 0.6], "craft": [0.3, 660, 0.0], "click": [0.04, 900, 0.0], "reload": [0.12, 300, 0.7], "wolf": [0.5, 110, 0.4], "step": [0.07, 70, 0.8]}[kind]
 	var data = PackedByteArray()
-	for i in 3000:
-		data.append(int(randf_range(-110, 110) * pow(1.0 - i / 3000.0, 3)) & 255)
-	var s = AudioStreamWAV.new()
-	s.data = data
-	s.mix_rate = 22050
-	return s
+	var count = int(p[0] * 22050)
+	for i in count:
+		var t = i / 22050.0
+		var v = sin(t * TAU * p[1]) * (1.0 - p[2]) + randf_range(-1, 1) * p[2]
+		data.append(int(v * 100 * pow(1.0 - float(i) / count, 2)) & 255)
+	var w = AudioStreamWAV.new()
+	w.data = data
+	w.mix_rate = 22050
+	return w
+
+func play(k, pitch = 1.0):
+	sounds[k].pitch_scale = pitch
+	sounds[k].play()
 
 func equip(item):
 	held = item
@@ -184,27 +287,63 @@ func equip(item):
 	var g = Node3D.new()
 	g.position = Vector3(0.28, -0.28, -0.55)
 	view.add_child(g)
+	view.position.y = -0.4
 	var metal = Color(0.18, 0.19, 0.2)
 	var wood = Color(0.45, 0.26, 0.12)
+	var steel = Color(0.6, 0.62, 0.65)
 	var skin = Color(0.75, 0.56, 0.42)
-	part(g, Vector3(0, -0.12, 0.18), Vector3(0.09, 0.09, 0.3), skin)
-	if item == "rifle":
-		part(g, Vector3(0, 0, 0), Vector3(0.07, 0.11, 0.4), metal)
-		part(g, Vector3(0, -0.04, 0.3), Vector3(0.06, 0.1, 0.24), wood)
-		part(g, Vector3(0, -0.01, -0.28), Vector3(0.075, 0.08, 0.18), wood)
-		part(g, Vector3(0, 0.02, -0.5), Vector3(0.018, 0.018, 0.34), metal, true).rotation.x = PI / 2
-		part(g, Vector3(0, -0.15, -0.08), Vector3(0.05, 0.2, 0.09), metal).rotation.x = -0.35
-		part(g, Vector3(0, -0.11, 0.12), Vector3(0.05, 0.13, 0.06), wood).rotation.x = 0.3
-		part(g, Vector3(0, 0.08, -0.62), Vector3(0.015, 0.07, 0.015), metal)
-		part(g, Vector3(0, 0.075, 0.1), Vector3(0.05, 0.04, 0.03), metal)
-	elif item == "pistol":
-		part(g, Vector3(0, 0.02, -0.05), Vector3(0.06, 0.08, 0.28), metal)
-		part(g, Vector3(0, -0.09, 0.05), Vector3(0.055, 0.17, 0.08), wood).rotation.x = 0.25
-		part(g, Vector3(0, 0.07, -0.17), Vector3(0.012, 0.025, 0.015), metal)
-	elif item == "hatchet" or item == "pick":
-		part(g, Vector3(0, 0.08, 0), Vector3(0.045, 0.55, 0.045), wood)
-		var head = Vector3(0.05, 0.16, 0.2) if item == "hatchet" else Vector3(0.06, 0.06, 0.45)
-		part(g, Vector3(0, 0.32, -0.05), head, Color(0.55, 0.56, 0.58))
+	part(g, Vector3(0.02, -0.14, 0.2), Vector3(0.09, 0.09, 0.32), skin)
+	part(g, Vector3(0, -0.1, 0.04), Vector3(0.11, 0.07, 0.09), skin)
+	if GUNS.has(item):
+		var d = GUNS[item]
+		var n = d[8]
+		if item in ["bow", "compound"]:
+			for y in [-1, 1]:
+				part(g, Vector3(0, y * 0.18, -0.1), Vector3(0.03, 0.36, 0.04), wood).rotation.x = y * 0.35
+			part(g, Vector3(0, 0, 0.0), Vector3(0.006, 0.66, 0.006), steel)
+			part(g, Vector3(0, 0, -0.15), Vector3(0.01, 0.01, 0.55), wood)
+			return
+		var thick = 0.13 if item == "rocket" else 0.07
+		part(g, Vector3(0, 0, -n * 0.2), Vector3(thick, thick + 0.03, n * 0.6), metal)
+		part(g, Vector3(0, 0.02, -n * 0.75), Vector3(0.02, 0.02, n * 0.55), metal, true).rotation.x = PI / 2
+		if item == "double":
+			part(g, Vector3(0.04, 0.02, -n * 0.75), Vector3(0.02, 0.02, n * 0.55), metal, true).rotation.x = PI / 2
+		part(g, Vector3(0, -0.1, 0.06), Vector3(0.045, 0.14, 0.06), wood).rotation.x = 0.3
+		if d[9] == 1:
+			part(g, Vector3(0, -0.04, n * 0.1 + 0.18), Vector3(0.055, 0.11, 0.24), wood)
+			part(g, Vector3(0, -0.01, -n * 0.55), Vector3(0.076, 0.07, 0.16), wood)
+		if d[10] == 1:
+			part(g, Vector3(0, -0.14, -0.1), Vector3(0.045, 0.2, 0.08), metal).rotation.x = -0.35
+		elif d[10] == 2:
+			part(g, Vector3(0, -0.07, -0.08), Vector3(0.07, 0.07, 0.11), steel, true).rotation.x = PI / 2
+		elif d[10] == 3:
+			part(g, Vector3(0, 0.03, -n * 0.7), Vector3(0.5, 0.025, 0.03), wood)
+		if d[11] == 1:
+			part(g, Vector3(0, 0.12, -0.15), Vector3(0.035, 0.035, 0.28), metal, true).rotation.x = PI / 2
+		else:
+			part(g, Vector3(0, 0.08, -n), Vector3(0.012, 0.05, 0.012), steel)
+			part(g, Vector3(0, 0.075, 0.02), Vector3(0.05, 0.035, 0.025), metal)
+	elif item == "rock":
+		part(g, Vector3(0, 0, -0.04), Vector3(0.07, 0.11, 0.17), Color(0.5, 0.5, 0.52), true)
+	elif item == "plan":
+		part(g, Vector3(0, 0, -0.05), Vector3(0.3, 0.02, 0.22), Color(0.25, 0.45, 0.75))
+	elif item == "med":
+		part(g, Vector3(0, 0, -0.05), Vector3(0.07, 0.07, 0.12), Color.WHITE, true)
+	elif item.begins_with("wb"):
+		part(g, Vector3(0, 0, -0.1), Vector3(0.24, 0.12, 0.18), wood)
+	else:
+		part(g, Vector3(0, 0.08, 0), Vector3(0.045, 0.5, 0.045), wood)
+		var head = steel if item.begins_with("m") else Color(0.45, 0.45, 0.46)
+		if item == "torch":
+			part(g, Vector3(0, 0.38, 0), Vector3(0.0, 0.07, 0.18), Color(1, 0.55, 0.1), true)
+			var l = OmniLight3D.new()
+			l.light_color = Color(1, 0.6, 0.3)
+			l.omni_range = 9
+			g.add_child(l)
+		elif item == "machete":
+			part(g, Vector3(0, 0.45, 0), Vector3(0.015, 0.4, 0.09), steel)
+		else:
+			part(g, Vector3(0, 0.3, -0.05), Vector3(0.05, 0.14, 0.2) if "hatchet" in item else Vector3(0.05, 0.06, 0.42), head)
 		g.rotation.x = -0.3
 
 func box_style(color, radius):
@@ -270,37 +409,101 @@ func make_ui():
 	button(hud, "jump", "ПРЫЖОК", Vector2(1, 1), Vector2(-390, -150), Vector2(130, 130), Color(0.1, 0.1, 0.1, 0.55), 65)
 	button(hud, "reload", "ЗАРЯД", Vector2(1, 1), Vector2(-390, -300), Vector2(120, 120), Color(0.1, 0.1, 0.1, 0.55), 60)
 	button(hud, "swap", "СМЕНА", Vector2(1, 1), Vector2(-190, -390), Vector2(120, 120), Color(0.1, 0.1, 0.1, 0.55), 60)
-	button(hud, "bag", "РЮКЗАК", Vector2(1, 0), Vector2(-200, 20), Vector2(170, 80))
 	button(hud, "menu", "МЕНЮ", Vector2(1, 0), Vector2(-390, 20), Vector2(170, 80))
-	button(hud, "wall", "СТЕНА 20 дер.", Vector2(0.5, 1), Vector2(-230, -100), Vector2(220, 80))
-	button(hud, "use", "ЕСТЬ / БИНТ", Vector2(0.5, 1), Vector2(10, -100), Vector2(220, 80))
+	button(hud, "bag", "ИНВЕНТАРЬ", Vector2(0.5, 1), Vector2(-230, -100), Vector2(220, 80))
+	button(hud, "use", "ЕСТЬ / ЛЕЧИТЬ", Vector2(0.5, 1), Vector2(10, -100), Vector2(220, 80))
+	button(hud, "craft", "КРАФТ", Vector2(1, 0), Vector2(-580, 20), Vector2(170, 80))
+	button(hud, "piece", "ДЕТАЛЬ", Vector2(1, 0.5), Vector2(-370, -200), Vector2(170, 80))
+	flash = screen(0.0)
+	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	menu = screen(0.75)
 	var title = label(menu, "РЖАВЧИНА", Vector2.ZERO, Vector2.ZERO, 80)
 	title.anchor_right = 1
-	title.offset_top = 80
-	title.offset_bottom = 200
-	button(menu, "play", "ИГРАТЬ", Vector2(0.5, 0), Vector2(-180, 260), Vector2(360, 100), Color(0.65, 0.25, 0.1))
-	button(menu, "new", "НОВАЯ ИГРА", Vector2(0.5, 0), Vector2(-180, 390), Vector2(360, 100))
-	button(menu, "exit", "ВЫХОД", Vector2(0.5, 0), Vector2(-180, 520), Vector2(360, 100))
-	bag = screen(0.85)
-	label(bag, "КРАФТ", Vector2(40, 20), Vector2(300, 70), 44)
-	var i = 0
-	for id in RECIPES:
-		var cost = ""
-		for r in RECIPES[id][1]:
-			cost += "%d %s  " % [RECIPES[id][1][r], NAMES[r]]
-		button(bag, "make_" + id, RECIPES[id][0] + "\n" + cost, Vector2(0.5, 0), Vector2(-420 + (i % 2) * 430, 130 + (i / 2) * 150), Vector2(410, 130))
-		i += 1
-	button(bag, "close", "ЗАКРЫТЬ", Vector2(1, 0), Vector2(-230, 20), Vector2(200, 80))
+	title.offset_top = 60
+	title.offset_bottom = 180
+	var y = 210
+	for b in [["play", "ИГРАТЬ"], ["settings", "НАСТРОЙКИ"], ["new", "НОВАЯ ИГРА"], ["exit", "ВЫХОД"]]:
+		button(menu, b[0], b[1], Vector2(0.5, 0), Vector2(-180, y), Vector2(360, 90))
+		y += 110
+	bag = screen(0.9)
+	craft_screen = screen(0.9)
+	settings = screen(0.95)
+
+func fill(s):
+	for id in buttons.keys():
+		if buttons[id].get_parent() == s:
+			buttons.erase(id)
+	for c in s.get_children():
+		s.remove_child(c)
+		c.queue_free()
+	button(s, "close_" + str(s.get_instance_id()), "НАЗАД", Vector2(1, 0), Vector2(-190, 15), Vector2(170, 70))
+	if s == bag:
+		label(s, "ИНВЕНТАРЬ", Vector2(30, 15), Vector2(300, 70), 40)
+		var list = []
+		for k in res:
+			if res[k] > 0:
+				list.append(["res_" + k, RES[k] + "\n" + short(res[k])])
+		for k in own:
+			list.append(["take_" + k, title_of(k) + ("\n[в руках]" if k == held else "")])
+		for i in list.size():
+			button(s, list[i][0], list[i][1], Vector2.ZERO, Vector2(25 + (i % 7) * 177, 110 + (i / 7) * 112), Vector2(168, 102))
+	elif s == craft_screen:
+		var names = ["Оружие", "Инструменты", "Прочее"]
+		for i in 3:
+			button(s, "tab_%d" % i, names[i], Vector2.ZERO, Vector2(30 + i * 230, 15), Vector2(215, 70), Color(0.65, 0.25, 0.1) if tab == i else Color(0.2, 0.2, 0.2))
+		var ids = GUNS.keys() if tab == 0 else (["torch", "hatchet", "pick", "mhatchet", "mpick", "machete", "plan"] if tab == 1 else ["ammo", "med", "wb1", "wb2", "wb3"])
+		for i in ids.size():
+			var r = recipe(ids[i])
+			var text = title_of(ids[i]) + (" (в%d)" % r[2] if r[2] > 0 else "") + "\n"
+			for k in r[0]:
+				text += "%s %d " % [RES[k].left(4), r[0][k]]
+			button(s, "make_" + ids[i], text, Vector2.ZERO, Vector2(25 + (i % 4) * 310, 100 + (i / 4) * 105), Vector2(300, 98))
+			buttons["make_" + ids[i]].get_child(0).add_theme_font_size_override("font_size", 21)
+		var note = label(s, "", Vector2(30, 640), Vector2(1220, 60), 24)
+		note.name = "note"
+	else:
+		label(s, "НАСТРОЙКИ", Vector2(30, 15), Vector2(300, 70), 40)
+		var i = 0
+		for k in OPTIONS:
+			button(s, "opt_" + k, "%s: %s" % [OPTIONS[k][0], OPTIONS[k][1][cfg[k]]], Vector2(0.5, 0), Vector2(-260, 100 + i * 100), Vector2(520, 88))
+			i += 1
 
 func show_screen(s):
-	for c in [hud, menu, bag]:
+	if s in [bag, craft_screen, settings]:
+		fill(s)
+	for c in [hud, menu, bag, craft_screen, settings]:
 		c.visible = c == s
 	move_id = -1
 	look_id = -1
 	fire_id = -1
 	move_vec = Vector2.ZERO
 	knob.position = Vector2(65, 65)
+
+func title_of(id):
+	return GUNS[id][0] if GUNS.has(id) else ITEMS.get(id, "Патроны x30")
+
+func recipe(id):
+	if GUNS.has(id):
+		var d = GUNS[id]
+		var cost = {"wood": d[13]}
+		if d[14] > 0:
+			cost["metal"] = d[14]
+		return [cost, 3 + d[12] * 3, d[12]]
+	return RECIPES[id]
+
+func short(n):
+	if n >= 1000000000:
+		return "%.1f млрд" % (n / 1000000000.0)
+	if n >= 1000000:
+		return "%.1f млн" % (n / 1000000.0)
+	return str(n)
+
+func bench_level():
+	var level = 0
+	for w in walls:
+		if w[0].begins_with("wb") and player.position.distance_to(w[1]) < 6:
+			level = max(level, int(w[0].substr(2)))
+	return level
 
 func say(text):
 	msg.text = text
@@ -344,6 +547,7 @@ func _input(e):
 
 func press(id):
 	say("")
+	play("click")
 	if id == "play":
 		show_screen(hud)
 	elif id == "new":
@@ -355,94 +559,156 @@ func press(id):
 	elif id == "menu":
 		save_game()
 		show_screen(menu)
+	elif id == "settings":
+		show_screen(settings)
 	elif id == "bag":
 		show_screen(bag)
-	elif id == "close":
+	elif id == "craft":
+		show_screen(craft_screen)
+	elif id.begins_with("close_"):
+		show_screen(menu if settings.visible else hud)
+	elif id.begins_with("tab_"):
+		tab = int(id.substr(4))
+		show_screen(craft_screen)
+	elif id.begins_with("opt_"):
+		var k = id.substr(4)
+		cfg[k] = (cfg[k] + 1) % 3
+		apply_settings()
+		var c = ConfigFile.new()
+		for key in cfg:
+			c.set_value("s", key, cfg[key])
+		c.save(CFG)
+		show_screen(settings)
+	elif id.begins_with("take_"):
+		equip(id.substr(5))
 		show_screen(hud)
 	elif id.begins_with("make_"):
 		craft(id.substr(5))
+	elif id == "piece":
+		piece = (piece + 1) % PIECES.size()
+		say("Деталь: " + PIECES[piece])
 	elif id == "fire":
 		attack()
 	elif id == "jump" and player.is_on_floor():
 		player.velocity.y = 7
-	elif id == "reload" and GUNS.has(held) and res.ammo > 0 and mag[held] < GUNS[held][2]:
+	elif id == "reload" and GUNS.has(held) and res.ammo > 0 and reloading <= 0 and mag.get(held, 0) < GUNS[held][3]:
 		reloading = 1.5
+		play("reload")
 	elif id == "swap":
 		var list = own.keys()
 		equip(list[(list.find(held) + 1) % list.size()])
-	elif id == "wall":
-		if res.wood < 20:
-			say("Нужно 20 дерева")
-			return
-		res.wood -= 20
-		var p = player.position - player.global_transform.basis.z * 3
-		walls.append([Vector3(p.x, 1.5, p.z), snapped(player.rotation.y, PI / 2)])
-		add_wall(walls[-1])
 	elif id == "use":
-		if res.berries > 0 and food < 90:
-			res.berries -= 1
-			food = min(100.0, food + 20)
+		if res.meat > 0 and food < 90:
+			res.meat -= 1
+			food = min(100.0, food + 30)
 		elif own.has("med") and hp < 100:
-			own.erase("med")
+			use_up("med")
 			hp = min(100.0, hp + 50)
-			if held == "med":
-				equip("hand")
 		else:
 			say("Нечего использовать")
 
-func craft(id):
-	if id != "ammo" and own.has(id):
-		say("Уже есть")
-		bag_note("Уже есть")
-		return
-	var cost = RECIPES[id][1]
-	for r in cost:
-		if res[r] < cost[r]:
-			bag_note("Не хватает ресурсов")
-			return
-	for r in cost:
-		res[r] -= cost[r]
-	if id == "ammo":
-		res.ammo += 20
-	else:
-		own[id] = true
-	bag_note("Готово: " + RECIPES[id][0])
-	save_game()
+func use_up(id):
+	own[id] -= 1
+	if own[id] <= 0:
+		own.erase(id)
+		if held == id:
+			equip("rock")
 
-func bag_note(text):
-	var l = bag.get_node_or_null("note")
-	if l == null:
-		l = label(bag, "", Vector2(340, 30), Vector2(600, 60))
-		l.name = "note"
-	l.text = text
+func craft(id):
+	var r = recipe(id)
+	var note = craft_screen.get_node("note")
+	if bench_level() < r[2]:
+		note.text = "Нужно стоять у верстака %d уровня" % r[2]
+		return
+	for k in r[0]:
+		if res[k] < r[0][k]:
+			note.text = "Не хватает: " + RES[k]
+			return
+	for k in r[0]:
+		res[k] -= r[0][k]
+	queue.append([id, float(r[1])])
+
+func build():
+	var f = -player.global_transform.basis.z
+	var yaw = snapped(player.rotation.y, PI / 2)
+	var dir = Vector3(-sin(yaw), 0, -cos(yaw))
+	var p = player.position + f * 3
+	var cell = Vector3(snapped(p.x, 3.0), 0, snapped(p.z, 3.0))
+	var kind = held if held.begins_with("wb") else PIECES[piece]
+	var pos = cell
+	if held == "plan":
+		var cost = 50
+		if res.wood < cost:
+			say("Нужно 50 дерева")
+			return
+		res.wood -= cost
+		if kind in ["Стена", "Проём", "Дверь"]:
+			pos = cell - dir * 1.5
+	else:
+		pos = Vector3(p.x, 0, p.z)
+		use_up(held)
+	walls.append([kind, pos, yaw])
+	add_wall(walls[-1])
+	play("chop", 0.7)
 
 func add_wall(w):
-	var b = solid(w[0], Vector3(3, 3, 0.3), "wall", Color(0.55, 0.38, 0.2), 10)
-	b.rotation.y = w[1]
-	b.set_meta("data", w)
+	var wood = Color(0.55, 0.38, 0.2)
+	var kind = w[0]
+	var boxes = [[Vector3(0, 1.6, 0), Vector3(3, 2.8, 0.25)]]
+	var color = wood
+	if kind == "Фундамент":
+		boxes = [[Vector3(0, 0.1, 0), Vector3(3, 0.2, 3)]]
+		color = Color(0.5, 0.45, 0.38)
+	elif kind == "Потолок":
+		boxes = [[Vector3(0, 3.1, 0), Vector3(3, 0.2, 3)]]
+	elif kind == "Проём":
+		boxes = [[Vector3(-1.1, 1.6, 0), Vector3(0.8, 2.8, 0.25)], [Vector3(1.1, 1.6, 0), Vector3(0.8, 2.8, 0.25)], [Vector3(0, 2.7, 0), Vector3(1.4, 0.6, 0.25)]]
+	elif kind == "Дверь":
+		boxes = [[Vector3(0, 1.3, 0), Vector3(1.4, 2.2, 0.15)]]
+		color = Color(0.35, 0.22, 0.1)
+	elif kind.begins_with("wb"):
+		boxes = [[Vector3(0, 0.5, 0), Vector3(1.8, 1.0, 0.8)]]
+		color = [wood, Color(0.35, 0.45, 0.55), Color(0.55, 0.25, 0.2)][int(kind.substr(2)) - 1]
+	for bx in boxes:
+		var at = w[1] + bx[0].rotated(Vector3.UP, w[2])
+		var b = solid(at, bx[1], "door" if kind == "Дверь" else "wall", color, 10)
+		b.rotation.y = w[2]
+		b.set_meta("data", w)
 
 func attack():
 	if cooldown > 0 or reloading > 0:
+		return
+	if held == "plan" or held.begins_with("wb"):
+		cooldown = 0.5
+		build()
+		return
+	if held == "med":
+		press("use")
 		return
 	var gun = GUNS.get(held)
 	var reach = 3.5
 	var spread = 0.0
 	cooldown = 0.45
 	if gun:
-		if mag[held] <= 0:
+		if mag.get(held, 0) <= 0:
 			press("reload")
 			if reloading <= 0:
-				say("Нет патронов")
+				say("Нет патронов — скрафти их")
 			return
 		mag[held] -= 1
-		cooldown = gun[1]
-		reach = 80.0
-		spread = gun[3]
-		shot.play()
+		cooldown = gun[2]
+		reach = gun[6]
+		spread = gun[4]
+		play("shot", gun[15])
 		cam.rotation.x = min(1.4, cam.rotation.x + 0.012)
-		view.position.z = 0.08
+		view.position.z = 0.09
+		flash.color = Color(1, 0.75, 0.3, 0.12)
 	else:
-		view.rotation.x = -0.6
+		swing = 0.3
+	for i in (gun[5] if gun else 1):
+		ray(gun, reach, spread)
+
+func ray(gun, reach, spread):
 	var from = cam.global_position
 	var b = cam.global_transform.basis
 	var dir = (-b.z + b.x * randf_range(-spread, spread) + b.y * randf_range(-spread, spread)).normalized()
@@ -452,51 +718,112 @@ func attack():
 		return
 	var t = hit.collider
 	var kind = t.get_meta("kind")
+	var damage = gun[1] if gun else (45 if held == "machete" else 15)
+	if held == "rocket":
+		for w in wolves.duplicate():
+			if w.position.distance_to(hit.position) < 6:
+				hurt(w, damage)
 	if kind == "wolf":
-		var life = t.get_meta("life") - (gun[0] if gun else (30 if held != "hand" else 15))
-		t.set_meta("life", life)
-		say("Волк: %d" % max(life, 0))
-		if life <= 0:
-			wolves.erase(t)
-			t.queue_free()
-			res.berries += 3
-			say("Добыто мясо +3 еды")
-			spawn_wolf()
+		if held != "rocket":
+			hurt(t, damage)
 		return
 	if kind == "water":
 		water = 100.0
 		say("Ты напился")
 		return
-	if gun or kind == "":
+	if kind == "door" and not gun:
+		var open = not t.get_meta("open", false)
+		var side = Vector3(0.7, 0, 0.7).rotated(Vector3.UP, t.get_meta("data")[2])
+		t.position += side if open else -side
+		t.rotation.y += PI / 2 if open else -PI / 2
+		t.set_meta("open", open)
+		play("chop", 0.5)
 		return
+	if gun and kind != "barrel":
+		return
+	if kind == "":
+		return
+	play("chop", randf_range(0.8, 1.2))
+	var rate = opt("rate")
+	var tree_tool = 3 if held == "mhatchet" else (2 if held == "hatchet" else 1)
+	var ore_tool = 3 if held == "mpick" else (2 if held == "pick" else 1)
+	var got = []
 	if kind == "tree":
-		res.wood += 12 if held == "hatchet" else 4
-	elif kind == "stone":
-		res.stone += 9 if held == "pick" else 3
+		got = [["wood", 30 * tree_tool]]
+	elif kind in ["stone", "metal", "sulfur"]:
+		got = [[kind, 25 * ore_tool]]
 	elif kind == "berry":
-		res.berries += 2
+		got = [["cloth", 10], ["meat", 1]]
+	elif kind == "barrel":
+		got = [["scrap", 20], ["metal", 10], ["ammo", 5]]
+	var text = ""
+	for g in got:
+		res[g[0]] += g[1] * rate
+		text += "+%s %s  " % [short(g[1] * rate), RES[g[0]]]
+	say(text)
 	var left = t.get_meta("life") - 1
 	t.set_meta("life", left)
 	if left <= 0:
-		t.queue_free()
-		if kind == "wall":
+		if t.has_meta("data"):
 			walls.erase(t.get_meta("data"))
 		else:
 			spawn(kind)
+		t.queue_free()
+
+func hurt(w, damage):
+	if w.is_queued_for_deletion():
+		return
+	var life = w.get_meta("life") - damage
+	w.set_meta("life", life)
+	say("Волк: %d" % max(life, 0))
+	play("wolf", 1.4)
+	if life <= 0:
+		wolves.erase(w)
+		w.queue_free()
+		res.meat += 3 * opt("rate")
+		res.cloth += 20 * opt("rate")
+		spawn_wolf()
 
 func _physics_process(delta):
+	if not queue.is_empty() and not menu.visible and not settings.visible:
+		queue[0][1] -= delta
+		if queue[0][1] <= 0:
+			var id = queue.pop_front()[0]
+			if id == "ammo":
+				res.ammo += 30
+			else:
+				own[id] = own.get(id, 0) + 1
+			play("craft")
+			say("Готово: " + title_of(id))
+			save_game()
+	if craft_screen.visible:
+		var q = "Очередь: "
+		for item in queue:
+			q += "%s %dс  " % [title_of(item[0]), ceil(item[1])]
+		if not queue.is_empty():
+			craft_screen.get_node("note").text = q
 	if not hud.visible:
 		return
+	flash.visible = true
+	flash.color.a = move_toward(flash.color.a, 0.0, delta)
+	if move_vec.length() > 0.2 and player.is_on_floor():
+		var before = sin(clock * 9)
+		clock += delta
+		if before > 0 and sin(clock * 9) <= 0:
+			play("step")
+	swing = max(0.0, swing - delta)
 	cooldown -= delta
 	view.position.z = lerp(view.position.z, 0.0, delta * 12)
-	view.rotation.x = lerp(view.rotation.x, 0.6 if reloading > 0 else 0.0, delta * 10)
+	view.position.y = lerp(view.position.y, sin(clock * 9) * 0.015, delta * 10)
+	view.rotation.x = lerp(view.rotation.x, 0.7 if reloading > 0 else -sin(swing / 0.3 * PI) * 1.0, delta * 18)
+	view.rotation.z = lerp(view.rotation.z, 0.4 if reloading > 0 else 0.0, delta * 8)
 	if reloading > 0:
 		reloading -= delta
 		if reloading <= 0:
-			var n = min(GUNS[held][2] - mag[held], res.ammo)
-			mag[held] += n
+			var n = min(GUNS[held][3] - mag.get(held, 0), res.ammo)
+			mag[held] = mag.get(held, 0) + n
 			res.ammo -= n
-	if fire_id >= 0 and (held == "rifle" or held in ["hand", "hatchet", "pick"]):
+	if fire_id >= 0 and (not GUNS.has(held) or GUNS[held][7]):
 		attack()
 	var dir = player.global_transform.basis * Vector3(move_vec.x, 0, move_vec.y)
 	player.velocity.x = dir.x * 6
@@ -510,6 +837,8 @@ func _physics_process(delta):
 		if d < 18 and d > 1.3:
 			w.position += to / d * 3.5 * delta
 			w.rotation.y = atan2(-to.x, -to.z)
+			for i in range(4, w.get_child_count()):
+				w.get_child(i).rotation.x = sin(Time.get_ticks_msec() * 0.012 + i * 2) * 0.6
 		elif d <= 1.3:
 			hp -= 12 * delta
 	food = max(0.0, food - delta * 0.3)
@@ -520,20 +849,22 @@ func _physics_process(delta):
 		hp = 100.0
 		food = 100.0
 		water = 100.0
-		player.position = Vector3(0, 1, 0)
+		player.position = Vector3(0, 1, 52)
 		say("Ты погиб и возродился")
 	save_timer += delta
 	if save_timer > 15:
 		save_timer = 0.0
 		save_game()
-	var names = {"hand": "Руки", "hatchet": "Топор", "pick": "Кирка", "pistol": "Пистолет", "rifle": "Автомат", "med": "Бинт"}
-	var ammo = "  %d/%d" % [mag[held], res.ammo] if GUNS.has(held) else ""
-	info.text = "HP %d  Еда %d  Вода %d\nДерево %d  Камень %d  Ягоды %d\n%s%s" % [hp, food, water, res.wood, res.stone, res.berries, names[held], ammo]
-	buttons.fire.get_child(0).text = "ОГОНЬ" if GUNS.has(held) else "БИТЬ"
+	var extra = "  %d/%s" % [mag.get(held, 0), short(res.ammo)] if GUNS.has(held) else ""
+	if not queue.is_empty():
+		extra += "\nКрафт: %s %dс" % [title_of(queue[0][0]), ceil(queue[0][1])]
+	info.text = "HP %d  Еда %d  Вода %d\n%s%s" % [hp, food, water, title_of(held), extra]
+	buttons.fire.get_child(0).text = "ОГОНЬ" if GUNS.has(held) else ("СТАВИТЬ" if held == "plan" or held.begins_with("wb") else "БИТЬ")
+	buttons.piece.visible = held == "plan"
 
 func save_game():
 	var c = ConfigFile.new()
-	for k in ["res", "own", "mag", "walls", "hp", "food", "water", "held"]:
+	for k in ["res", "own", "mag", "walls", "queue", "hp", "food", "water", "held"]:
 		c.set_value("s", k, get(k))
 	c.save(SAVE)
 
@@ -541,7 +872,7 @@ func load_game():
 	var c = ConfigFile.new()
 	if c.load(SAVE) != OK:
 		return
-	for k in ["res", "own", "mag", "walls", "hp", "food", "water", "held"]:
+	for k in ["res", "own", "mag", "walls", "queue", "hp", "food", "water", "held"]:
 		set(k, c.get_value("s", k, get(k)))
 	for w in walls:
 		add_wall(w)
