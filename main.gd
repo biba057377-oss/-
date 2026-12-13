@@ -873,7 +873,12 @@ func load_game():
 	if c.load(SAVE) != OK:
 		return
 	for k in ["res", "own", "mag", "walls", "queue", "hp", "food", "water", "held"]:
-		set(k, c.get_value("s", k, get(k)))
+		var v = c.get_value("s", k, get(k))
+		if k == "res":
+			for r in res:
+				res[r] = v.get(r, res[r])
+		else:
+			set(k, v)
 	for w in walls:
 		add_wall(w)
 
