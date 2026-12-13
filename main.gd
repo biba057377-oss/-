@@ -25,13 +25,14 @@ const GUNS = {
 const ITEMS = {
 	"rock": "Булыжник", "torch": "Факел", "hatchet": "Топор", "pick": "Кирка",
 	"mhatchet": "Метал. топор", "mpick": "Метал. кирка", "machete": "Мачете", "plan": "План стройки",
-	"med": "Бинт", "wb1": "Верстак 1", "wb2": "Верстак 2", "wb3": "Верстак 3",
+	"med": "Бинт", "vest": "Деревянная броня", "plate": "Стальная броня", "hazmat": "Защитный костюм", "wb1": "Верстак 1", "wb2": "Верстак 2", "wb3": "Верстак 3",
 }
 # цена, секунды, нужный верстак
 const RECIPES = {
 	"torch": [{"wood": 30}, 2, 0], "hatchet": [{"wood": 200, "stone": 100}, 4, 0], "pick": [{"wood": 200, "stone": 100}, 4, 0],
 	"plan": [{"wood": 20}, 2, 0], "med": [{"cloth": 4}, 3, 0], "ammo": [{"metal": 10, "sulfur": 5}, 3, 0],
 	"wb1": [{"wood": 500, "stone": 100, "scrap": 50}, 6, 0], "wb2": [{"metal": 500, "scrap": 500}, 8, 1], "wb3": [{"metal": 1000, "scrap": 1250}, 10, 2],
+	"vest": [{"wood": 300, "cloth": 30}, 5, 0], "plate": [{"metal": 200, "cloth": 50}, 8, 2], "hazmat": [{"cloth": 100, "scrap": 100}, 6, 1],
 	"mhatchet": [{"wood": 100, "metal": 75}, 5, 1], "mpick": [{"wood": 100, "metal": 75}, 5, 1], "machete": [{"wood": 50, "metal": 50}, 4, 1],
 }
 const RES = {"wood": "Дерево", "stone": "Камень", "metal": "Металл", "sulfur": "Сера", "cloth": "Ткань", "meat": "Мясо", "scrap": "Скрап", "ammo": "Патроны"}
@@ -39,6 +40,15 @@ const HELD = {"ak": "ak_style_rifle", "semi": "sar_style_rifle", "smg": "smg_sty
 	"revolver": "revolver", "magnum": "revolver", "double": "double_barrel", "crossbow": "crossbow", "bow": "hunting_bow", "compound": "hunting_bow",
 	"hatchet": "stone_hatchet", "mhatchet": "metal_hatchet", "pick": "stone_pickaxe", "mpick": "metal_pickaxe", "plan": "wooden_hammer", "med": "medkit"}
 const TEX = {"wood": "weathered_wood", "metal": "rusted_metal", "stone": "stone", "cloth": "rough_cloth", "leather": "worn_leather", "skin": "rawhide"}
+# имя, здоровье, скорость, урон в сек, дальность зрения, цвет, размер
+const MOBS = {
+	"wolf": ["Волк", 100, 3.8, 12, 18, Color(0.33, 0.3, 0.28), 1.0],
+	"bear": ["Медведь", 300, 3.2, 25, 16, Color(0.3, 0.17, 0.09), 1.7],
+	"boar": ["Кабан", 120, 3.0, 8, 10, Color(0.22, 0.17, 0.15), 0.9],
+	"deer": ["Олень", 80, 5.0, 0, 14, Color(0.65, 0.45, 0.25), 1.2],
+	"guard": ["Часовой", 150, 2.2, 7, 24, Color(0.15, 0.35, 0.55), 1.0],
+}
+const PLACES = {"Склад": Vector3(-35, 0, 25), "Заправка": Vector3(35, 0, -10), "Реактор": Vector3(10, 0, -40)}
 const PIECES = ["Фундамент", "Стена", "Проём", "Дверь", "Потолок"]
 const OPTIONS = {
 	"tex": ["Текстуры", ["выкл", "низкие", "высокие"], [0, 32, 256]],
@@ -110,6 +120,11 @@ func _ready():
 	add_child(sun)
 	solid(Vector3(0, -0.5, 0), Vector3(120, 1, 120), "", Color(0.32, 0.45, 0.2))
 	solid(Vector3(30, -0.45, 30), Vector3(18, 1, 18), "water", Color(0.15, 0.4, 0.65))
+	for z in [[Vector3(0, 0.02, -45), Vector3(120, 0.02, 30), Color(0.9, 0.93, 0.96)], [Vector3(-46, 0.03, 8), Vector3(28, 0.02, 70), Color(0.82, 0.7, 0.42)],
+			[Vector3(0, 0.04, 8), Vector3(100, 0.02, 4), Color(0.22, 0.22, 0.23)], [Vector3(0, 0.02, 56), Vector3(120, 0.02, 8), Color(0.88, 0.8, 0.55)]]:
+		part(self, z[0], z[1], z[2])
+	for place in PLACES:
+		monument(place, PLACES[place])
 	for i in 80:
 		spawn("tree")
 	for i in 35:
@@ -133,8 +148,8 @@ func _ready():
 	view = Node3D.new()
 	cam.add_child(view)
 	add_child(player)
-	for i in 4:
-		spawn_wolf()
+	for t in ["wolf", "wolf", "wolf", "bear", "bear", "boar", "boar", "boar", "deer", "deer", "deer", "guard", "guard", "guard", "guard"]:
+		spawn_mob(t)
 	for k in ["shot", "chop", "craft", "click", "reload", "wolf", "step"]:
 		var p = AudioStreamPlayer.new()
 		p.stream = make_sound(k)
@@ -232,6 +247,9 @@ func spawn(kind):
 	var p = Vector3(randf_range(-55, 55), 0, randf_range(-55, 55))
 	if p.length() < 6 or p.distance_to(Vector3(30, 0, 30)) < 13:
 		p = Vector3(-p.x - 8, 0, -p.z - 8)
+	for place in PLACES.values():
+		if p.distance_to(place) < 11:
+			p.z += 18
 	if kind == "tree":
 		var t = body_at(p + Vector3(0, 2, 0), Vector3(0.6, 4, 0.6), kind, 5)
 		part(t, Vector3.ZERO, Vector3(0.2, 0.35, 4), Color(0.4, 0.27, 0.15), true)
@@ -252,17 +270,60 @@ func spawn(kind):
 		for i in 3:
 			part(bush, Vector3(i * 0.2 - 0.2, 0.35, 0.1), Vector3(0.12, 0.12, 0.12), Color(0.8, 0.1, 0.2))
 
-func spawn_wolf():
-	var a = randf() * TAU
-	var w = body_at(Vector3(cos(a), 0, sin(a)) * randf_range(30, 50) + Vector3(0, 0.6, 0), Vector3(0.7, 1.0, 1.4), "wolf", 100)
-	var fur = Color(0.33, 0.3, 0.28)
-	part(w, Vector3(0, 0, 0.1), Vector3(0.5, 0.5, 1.1), fur)
-	part(w, Vector3(0, 0.3, -0.6), Vector3(0.38, 0.38, 0.4), fur)
-	part(w, Vector3(0, 0.22, -0.9), Vector3(0.2, 0.18, 0.25), Color(0.15, 0.13, 0.12))
-	for x in [-0.18, 0.18]:
-		for z in [-0.3, 0.5]:
-			part(w, Vector3(x, -0.4, z), Vector3(0.13, 0.4, 0.13), fur)
+func monument(title, p):
+	var concrete = Color(0.55, 0.54, 0.5)
+	for w in [[Vector3(0, 2, -6), Vector3(12, 4, 0.4)], [Vector3(-6, 2, 0), Vector3(0.4, 4, 12)], [Vector3(6, 2, 0), Vector3(0.4, 4, 12)], [Vector3(-4, 2, 6), Vector3(4, 4, 0.4)], [Vector3(4, 2, 6), Vector3(4, 4, 0.4)]]:
+		solid(p + w[0], w[1], "", concrete)
+	for i in 4:
+		crate(p + Vector3(-4.2 + i * 2.8, 0.5, -4.5))
+	var sign = Label3D.new()
+	sign.text = title
+	sign.font_size = 200
+	sign.position = p + Vector3(0, 4.8, 6)
+	add_child(sign)
+	if title == "Реактор":
+		part(self, p + Vector3(0, 5, -2), Vector3(1.8, 2.6, 10), Color(0.7, 0.7, 0.68), true)
+		part(self, p + Vector3(0, 0.05, 0), Vector3(22, 0.02, 22), Color(0.45, 0.55, 0.2))
+
+func crate(pos):
+	var c = solid(pos, Vector3(1.2, 1.0, 1.0), "crate", Color(0.5, 0.38, 0.18), 1)
+	part(c, Vector3(0, 0.3, 0), Vector3(1.24, 0.1, 1.04), Color(0.2, 0.2, 0.22))
+
+func spawn_mob(type):
+	var d = MOBS[type]
+	var k = d[6]
+	var at
+	if type == "guard":
+		at = PLACES.values()[randi() % PLACES.size()] + Vector3(randf_range(-9, 9), 0, randf_range(8, 12))
+	else:
+		var a = randf() * TAU
+		at = Vector3(cos(a), 0, sin(a)) * randf_range(25, 52)
+	var h = 0.9 if type == "guard" else 0.6 * k
+	var size = Vector3(0.7, 1.8, 0.6) if type == "guard" else Vector3(0.7, 1.0, 1.4) * k
+	var w = body_at(at + Vector3(0, h, 0), size, "wolf", d[1])
+	w.set_meta("type", type)
+	var col = d[5]
+	if type == "guard":
+		part(w, Vector3(0, 0.15, 0), Vector3(0.55, 0.75, 0.3), col)
+		part(w, Vector3(0, 0.7, 0), Vector3(0.32, 0.32, 0.32), Color(0.75, 0.56, 0.42))
+		part(w, Vector3(0.28, 0.2, -0.4), Vector3(0.08, 0.1, 0.8), Color(0.15, 0.15, 0.16))
+		part(w, Vector3(0, 0.9, 0), Vector3(0.38, 0.12, 0.38), col)
+		for x in [-0.15, 0.15]:
+			part(w, Vector3(x, -0.55, 0), Vector3(0.18, 0.7, 0.2), Color(0.2, 0.22, 0.25))
+	else:
+		part(w, Vector3(0, 0, 0.1) * k, Vector3(0.5, 0.5, 1.1) * k, col)
+		part(w, Vector3(0, 0.3, -0.6) * k, Vector3(0.38, 0.38, 0.4) * k, col)
+		part(w, Vector3(0, 0.22, -0.9) * k, Vector3(0.2, 0.18, 0.25) * k, Color(0.15, 0.13, 0.12))
+		if type == "deer":
+			for x in [-0.2, 0.2]:
+				part(w, Vector3(x, 0.65, -0.6) * k, Vector3(0.05, 0.45, 0.05) * k, Color(0.8, 0.75, 0.6))
+		for x in [-0.18, 0.18]:
+			for z in [-0.3, 0.5]:
+				part(w, Vector3(x, -0.4, z) * k, Vector3(0.13, 0.4, 0.13) * k, col)
 	wolves.append(w)
+
+func armor():
+	return 0.55 if own.has("plate") else (0.3 if own.has("vest") else (0.15 if own.has("hazmat") else 0.0))
 
 func make_sound(kind):
 	var p = {"shot": [0.18, 0, 1.0], "chop": [0.1, 180, 0.6], "craft": [0.3, 660, 0.0], "click": [0.04, 900, 0.0], "reload": [0.12, 300, 0.7], "wolf": [0.5, 110, 0.4], "step": [0.07, 70, 0.8]}[kind]
@@ -504,7 +565,7 @@ func fill(s):
 		var names = ["Оружие", "Инструменты", "Прочее"]
 		for i in 3:
 			button(s, "tab_%d" % i, names[i], Vector2.ZERO, Vector2(30 + i * 230, 15), Vector2(215, 70), Color(0.65, 0.25, 0.1) if tab == i else Color(0.2, 0.2, 0.2))
-		var ids = GUNS.keys() if tab == 0 else (["torch", "hatchet", "pick", "mhatchet", "mpick", "machete", "plan"] if tab == 1 else ["ammo", "med", "wb1", "wb2", "wb3"])
+		var ids = GUNS.keys() if tab == 0 else (["torch", "hatchet", "pick", "mhatchet", "mpick", "machete", "plan"] if tab == 1 else ["ammo", "med", "vest", "plate", "hazmat", "wb1", "wb2", "wb3"])
 		for i in ids.size():
 			var r = recipe(ids[i])
 			var text = title_of(ids[i]) + (" (в%d)" % r[2] if r[2] > 0 else "") + "\n"
@@ -807,6 +868,20 @@ func ray(gun, reach, spread):
 		t.set_meta("open", open)
 		play("chop", 0.5)
 		return
+	if kind == "crate" and not gun:
+		var rate = opt("rate")
+		var loot = [["scrap", 40], ["metal", 60], ["ammo", 20], ["cloth", 15], ["sulfur", 30]]
+		var text = ""
+		for i in 3:
+			var g = loot[randi() % loot.size()]
+			res[g[0]] += g[1] * rate
+			text += "+%s %s  " % [short(g[1] * rate), RES[g[0]]]
+		say(text)
+		play("craft")
+		var at = t.position
+		t.queue_free()
+		get_tree().create_timer(60.0).timeout.connect(func(): crate(at))
+		return
 	if gun and kind != "barrel":
 		return
 	if kind == "":
@@ -843,14 +918,22 @@ func hurt(w, damage):
 		return
 	var life = w.get_meta("life") - damage
 	w.set_meta("life", life)
-	say("Волк: %d" % max(life, 0))
+	var type = w.get_meta("type")
+	say("%s: %d" % [MOBS[type][0], max(life, 0)])
 	play("wolf", 1.4)
 	if life <= 0:
 		wolves.erase(w)
 		w.queue_free()
-		res.meat += 3 * opt("rate")
-		res.cloth += 20 * opt("rate")
-		spawn_wolf()
+		var rate = opt("rate")
+		if type == "guard":
+			res.scrap += 50 * rate
+			res.ammo += 30 * rate
+			say("Добыто: скрап и патроны")
+		else:
+			res.meat += (8 if type == "bear" else 3) * rate
+			res.cloth += 20 * rate
+			say("Добыто: мясо и ткань")
+		spawn_mob(type)
 
 func _physics_process(delta):
 	if not queue.is_empty() and not menu.visible and not settings.visible:
@@ -899,16 +982,37 @@ func _physics_process(delta):
 	player.velocity.y -= 20 * delta
 	player.move_and_slide()
 	for w in wolves:
+		var d = MOBS[w.get_meta("type")]
+		var type = w.get_meta("type")
 		var to = player.position - w.position
 		to.y = 0
-		var d = to.length()
-		if d < 18 and d > 1.3:
-			w.position += to / d * 3.5 * delta
-			w.rotation.y = atan2(-to.x, -to.z)
-			for i in range(4, w.get_child_count()):
-				w.get_child(i).rotation.x = sin(Time.get_ticks_msec() * 0.012 + i * 2) * 0.6
-		elif d <= 1.3:
-			hp -= 12 * delta
+		var dist = to.length()
+		if dist > d[4]:
+			continue
+		var dir2 = to / max(dist, 0.1)
+		var flee = type == "deer"
+		var stop = 12.0 if type == "guard" else 1.4 * d[6]
+		if flee or dist > stop:
+			var next = w.position + dir2 * d[2] * delta * (-1 if flee else 1)
+			if abs(next.x) < 58 and abs(next.z) < 58:
+				w.position = next
+		w.rotation.y = atan2(-dir2.x, -dir2.z) + (PI if flee else 0.0)
+		if type == "guard":
+			var q = PhysicsRayQueryParameters3D.create(w.position + Vector3(0, 0.6, 0), player.position, 0xFFFFFFFF, [w.get_rid()])
+			var seen = get_world_3d().direct_space_state.intersect_ray(q)
+			if seen and seen.collider == player:
+				hp -= d[3] * delta * (1.0 - armor())
+				if randf() < delta * 2.0:
+					play("shot", 0.8)
+					flash.color = Color(1, 0, 0, 0.2)
+		else:
+			if dist <= stop + 0.2:
+				hp -= d[3] * delta * (1.0 - armor())
+			for i in range(3, w.get_child_count()):
+				w.get_child(i).rotation.x = sin(Time.get_ticks_msec() * 0.012 + i * 2) * 0.5
+	if player.position.distance_to(PLACES["Реактор"]) < 11 and not own.has("hazmat"):
+		hp -= 5 * delta
+		say("РАДИАЦИЯ! Нужен защитный костюм")
 	food = max(0.0, food - delta * 0.3)
 	water = max(0.0, water - delta * 0.4)
 	if food <= 0 or water <= 0:
@@ -926,7 +1030,7 @@ func _physics_process(delta):
 	var extra = "  %d/%s" % [mag.get(held, 0), short(res.ammo)] if GUNS.has(held) else ""
 	if not queue.is_empty():
 		extra += "\nКрафт: %s %dс" % [title_of(queue[0][0]), ceil(queue[0][1])]
-	info.text = "HP %d  Еда %d  Вода %d\n%s%s" % [hp, food, water, title_of(held), extra]
+	info.text = "HP %d  Еда %d  Вода %d\n%s%s" % [hp, food, water, title_of(held), extra + ("\nБроня %d%%" % int(armor() * 100) if armor() > 0 else "")]
 	buttons.fire.get_child(0).text = "ОГОНЬ" if GUNS.has(held) else ("СТАВИТЬ" if held == "plan" or held.begins_with("wb") else "БИТЬ")
 	buttons.piece.visible = held == "plan"
 
