@@ -35,6 +35,10 @@ const RECIPES = {
 	"mhatchet": [{"wood": 100, "metal": 75}, 5, 1], "mpick": [{"wood": 100, "metal": 75}, 5, 1], "machete": [{"wood": 50, "metal": 50}, 4, 1],
 }
 const RES = {"wood": "Дерево", "stone": "Камень", "metal": "Металл", "sulfur": "Сера", "cloth": "Ткань", "meat": "Мясо", "scrap": "Скрап", "ammo": "Патроны"}
+const HELD = {"ak": "ak_style_rifle", "semi": "sar_style_rifle", "smg": "smg_style", "drum": "smg_style", "scrapsmg": "smg_style",
+	"revolver": "revolver", "magnum": "revolver", "double": "double_barrel", "crossbow": "crossbow", "bow": "hunting_bow", "compound": "hunting_bow",
+	"hatchet": "stone_hatchet", "mhatchet": "metal_hatchet", "pick": "stone_pickaxe", "mpick": "metal_pickaxe", "plan": "wooden_hammer", "med": "medkit"}
+const TEX = {"wood": "weathered_wood", "metal": "rusted_metal", "stone": "stone", "cloth": "rough_cloth", "leather": "worn_leather", "skin": "rawhide"}
 const PIECES = ["Фундамент", "Стена", "Проём", "Дверь", "Потолок"]
 const OPTIONS = {
 	"tex": ["Текстуры", ["выкл", "низкие", "высокие"], [0, 32, 256]],
@@ -54,6 +58,7 @@ var queue = []
 var sounds = {}
 var mats = {}
 var meshes = []
+var pack = {}
 var noise
 var craft_screen
 var settings
@@ -168,6 +173,8 @@ func apply_settings():
 	for m in mats.values():
 		m.albedo_texture = tex
 	noise = tex
+	for key in pack:
+		skin_pack(key)
 	for m in meshes:
 		if is_instance_valid(m):
 			m.visibility_range_end = opt("dist")
@@ -232,18 +239,13 @@ func spawn(kind):
 		part(t, Vector3(0, 3.3, 0), Vector3(0.0, 1.3, 2.2), Color(0.17, 0.38, 0.17), true)
 	elif kind == "stone":
 		var s = body_at(p + Vector3(0, 0.6, 0), Vector3(1.4, 1.2, 1.4), kind, 5)
-		part(s, Vector3.ZERO, Vector3(0.5, 0.95, 1.2), Color(0.5, 0.5, 0.52), true)
+		model(s, "stone_ore", Vector3.ZERO, 3.3)
 	elif kind == "metal" or kind == "sulfur":
 		var o = body_at(p + Vector3(0, 0.5, 0), Vector3(1.2, 1.0, 1.2), kind, 5)
-		var col = Color(0.6, 0.35, 0.2) if kind == "metal" else Color(0.85, 0.75, 0.2)
-		part(o, Vector3.ZERO, Vector3(0.35, 0.8, 1.0), Color(0.42, 0.4, 0.4), true)
-		for i in 4:
-			part(o, Vector3(cos(i * 1.6) * 0.45, i * 0.12 - 0.1, sin(i * 1.6) * 0.45), Vector3(0.28, 0.2, 0.28), col)
+		model(o, kind + "_ore", Vector3.ZERO, 2.8)
 	elif kind == "barrel":
 		var br = body_at(p + Vector3(0, 0.6, 0), Vector3(0.8, 1.2, 0.8), kind, 3)
-		part(br, Vector3.ZERO, Vector3(0.4, 0.4, 1.2), Color(0.2, 0.3, 0.55), true)
-		for y in [-0.3, 0.3]:
-			part(br, Vector3(0, y, 0), Vector3(0.43, 0.43, 0.08), Color(0.5, 0.25, 0.15), true)
+		model(br, "oil_barrel", Vector3.ZERO, 1.4)
 	else:
 		var bush = body_at(p + Vector3(0, 0.4, 0), Vector3(0.8, 0.8, 0.8), kind, 1)
 		part(bush, Vector3.ZERO, Vector3(0.3, 0.45, 0.6), Color(0.2, 0.45, 0.18), true)
@@ -279,6 +281,47 @@ func play(k, pitch = 1.0):
 	sounds[k].pitch_scale = pitch
 	sounds[k].play()
 
+func pack_mat(key):
+	if not pack.has(key):
+		var m = StandardMaterial3D.new()
+		m.uv1_triplanar = true
+		m.uv1_scale = Vector3(2, 2, 2)
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		pack[key] = m
+		skin_pack(key)
+	return pack[key]
+
+func skin_pack(key):
+	var flat = {"wood": Color(0.45, 0.28, 0.14), "metal": Color(0.3, 0.3, 0.32), "stone": Color(0.5, 0.5, 0.5), "cloth": Color(0.6, 0.55, 0.45), "leather": Color(0.4, 0.25, 0.15), "skin": Color(0.7, 0.5, 0.38)}
+	var m = pack[key]
+	m.albedo_texture = null
+	m.albedo_color = flat[key]
+	if opt("tex") > 0:
+		var img = load("res://assets/textures/%s.png" % TEX[key]).get_image()
+		if img.is_compressed():
+			img.decompress()
+		var size = 128 if opt("tex") < 100 else 512
+		img.resize(size, size)
+		img.generate_mipmaps()
+		m.albedo_texture = ImageTexture.create_from_image(img)
+		m.albedo_color = Color.WHITE
+
+func model(parent, id, pos, scale = 1.0, rot = Vector3.ZERO):
+	var mi = MeshInstance3D.new()
+	mi.mesh = load("res://assets/models/rust_%s.obj" % id)
+	for i in mi.mesh.get_surface_count():
+		var src = mi.mesh.surface_get_material(i)
+		var key = src.resource_name if src else ""
+		mi.set_surface_override_material(i, pack_mat(key if TEX.has(key) else "metal"))
+	mi.rotation = rot
+	mi.scale = Vector3.ONE * scale
+	mi.position = pos - mi.basis * mi.mesh.get_aabb().get_center()
+	mi.visibility_range_end = opt("dist")
+	meshes.append(mi)
+	parent.add_child(mi)
+	return mi
+
 func equip(item):
 	held = item
 	reloading = 0.0
@@ -294,6 +337,16 @@ func equip(item):
 	var skin = Color(0.75, 0.56, 0.42)
 	part(g, Vector3(0.02, -0.14, 0.2), Vector3(0.09, 0.09, 0.32), skin)
 	part(g, Vector3(0, -0.1, 0.04), Vector3(0.11, 0.07, 0.09), skin)
+	if HELD.has(item):
+		if GUNS.has(item):
+			var long = item in ["ak", "semi", "double"]
+			model(g, HELD[item], Vector3(0, -0.02, -0.25 if long else -0.15), 0.6 if long else 0.55, Vector3(0, PI / 2, 0))
+		elif item == "med":
+			model(g, HELD[item], Vector3(0, 0, -0.08), 0.5)
+		else:
+			model(g, HELD[item], Vector3(0, 0.1, -0.03), 0.75, Vector3(0, PI / 2, 0))
+			g.rotation.x = -0.3
+		return
 	if GUNS.has(item):
 		var d = GUNS[item]
 		var n = d[8]
@@ -674,6 +727,21 @@ func add_wall(w):
 		var b = solid(at, bx[1], "door" if kind == "Дверь" else "wall", color, 10)
 		b.rotation.y = w[2]
 		b.set_meta("data", w)
+		var flat = Vector3(PI / 2, 0, 0)
+		var skin = null
+		if kind == "Стена":
+			skin = ["wood_wall", 1.5, flat]
+		elif kind == "Фундамент":
+			skin = ["wood_foundation", 1.5, Vector3.ZERO]
+		elif kind == "Потолок":
+			skin = ["wood_floor", 1.5, Vector3.ZERO]
+		elif kind == "Дверь":
+			skin = ["wood_door", 1.15, flat]
+		elif kind.begins_with("wb"):
+			skin = ["workbench_t1", 1.3, Vector3.ZERO]
+		if skin:
+			b.get_child(1).queue_free()
+			model(b, skin[0], Vector3.ZERO, skin[1], skin[2])
 
 func attack():
 	if cooldown > 0 or reloading > 0:

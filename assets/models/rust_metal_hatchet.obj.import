@@ -1,0 +1,22 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://omeb42vknj44"
+path="res://.godot/imported/rust_metal_hatchet.obj-55020c65aef73b927c4d6aeff15c6d84.mesh"
+
+[deps]
+
+files=["res://.godot/imported/rust_metal_hatchet.obj-55020c65aef73b927c4d6aeff15c6d84.mesh"]
+
+source_file="res://assets/models/rust_metal_hatchet.obj"
+dest_files=["res://.godot/imported/rust_metal_hatchet.obj-55020c65aef73b927c4d6aeff15c6d84.mesh", "res://.godot/imported/rust_metal_hatchet.obj-55020c65aef73b927c4d6aeff15c6d84.mesh"]
+
+[params]
+
+generate_tangents=true
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+optimize_mesh=true
+force_disable_mesh_compression=false

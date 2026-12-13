@@ -1,0 +1,22 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://cxfm3fyct0q5m"
+path="res://.godot/imported/rust_cloth_bundle.obj-8292bc233b2211951742c61e05cf324f.mesh"
+
+[deps]
+
+files=["res://.godot/imported/rust_cloth_bundle.obj-8292bc233b2211951742c61e05cf324f.mesh"]
+
+source_file="res://assets/models/rust_cloth_bundle.obj"
+dest_files=["res://.godot/imported/rust_cloth_bundle.obj-8292bc233b2211951742c61e05cf324f.mesh", "res://.godot/imported/rust_cloth_bundle.obj-8292bc233b2211951742c61e05cf324f.mesh"]
+
+[params]
+
+generate_tangents=true
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+optimize_mesh=true
+force_disable_mesh_compression=false

@@ -1,0 +1,22 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://cagyh6apseoqa"
+path="res://.godot/imported/rust_research_table.obj-4f5bc479c718cd25ef45fdad64a0b950.mesh"
+
+[deps]
+
+files=["res://.godot/imported/rust_research_table.obj-4f5bc479c718cd25ef45fdad64a0b950.mesh"]
+
+source_file="res://assets/models/rust_research_table.obj"
+dest_files=["res://.godot/imported/rust_research_table.obj-4f5bc479c718cd25ef45fdad64a0b950.mesh", "res://.godot/imported/rust_research_table.obj-4f5bc479c718cd25ef45fdad64a0b950.mesh"]
+
+[params]
+
+generate_tangents=true
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+optimize_mesh=true
+force_disable_mesh_compression=false

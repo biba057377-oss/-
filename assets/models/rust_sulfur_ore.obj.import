@@ -1,0 +1,22 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://cw10d2l3ju8g3"
+path="res://.godot/imported/rust_sulfur_ore.obj-79173b45ac54ce539da2020f08be5622.mesh"
+
+[deps]
+
+files=["res://.godot/imported/rust_sulfur_ore.obj-79173b45ac54ce539da2020f08be5622.mesh"]
+
+source_file="res://assets/models/rust_sulfur_ore.obj"
+dest_files=["res://.godot/imported/rust_sulfur_ore.obj-79173b45ac54ce539da2020f08be5622.mesh", "res://.godot/imported/rust_sulfur_ore.obj-79173b45ac54ce539da2020f08be5622.mesh"]
+
+[params]
+
+generate_tangents=true
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+optimize_mesh=true
+force_disable_mesh_compression=false

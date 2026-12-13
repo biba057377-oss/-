@@ -1,0 +1,22 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://cyuly6hxibah4"
+path="res://.godot/imported/rust_water_jug.obj-b00ec1afddba3f86bc0a3287ab6e3e91.mesh"
+
+[deps]
+
+files=["res://.godot/imported/rust_water_jug.obj-b00ec1afddba3f86bc0a3287ab6e3e91.mesh"]
+
+source_file="res://assets/models/rust_water_jug.obj"
+dest_files=["res://.godot/imported/rust_water_jug.obj-b00ec1afddba3f86bc0a3287ab6e3e91.mesh", "res://.godot/imported/rust_water_jug.obj-b00ec1afddba3f86bc0a3287ab6e3e91.mesh"]
+
+[params]
+
+generate_tangents=true
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+optimize_mesh=true
+force_disable_mesh_compression=false

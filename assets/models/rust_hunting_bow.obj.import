@@ -1,0 +1,22 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://djn7aeu5mvkyg"
+path="res://.godot/imported/rust_hunting_bow.obj-4f2516c882045570c9db7424f6be365c.mesh"
+
+[deps]
+
+files=["res://.godot/imported/rust_hunting_bow.obj-4f2516c882045570c9db7424f6be365c.mesh"]
+
+source_file="res://assets/models/rust_hunting_bow.obj"
+dest_files=["res://.godot/imported/rust_hunting_bow.obj-4f2516c882045570c9db7424f6be365c.mesh", "res://.godot/imported/rust_hunting_bow.obj-4f2516c882045570c9db7424f6be365c.mesh"]
+
+[params]
+
+generate_tangents=true
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+optimize_mesh=true
+force_disable_mesh_compression=false

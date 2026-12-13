@@ -1,0 +1,22 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://ddylullv3g4tf"
+path="res://.godot/imported/rust_wooden_barricade.obj-0d548c9d7f23a6779e245923bca3eac0.mesh"
+
+[deps]
+
+files=["res://.godot/imported/rust_wooden_barricade.obj-0d548c9d7f23a6779e245923bca3eac0.mesh"]
+
+source_file="res://assets/models/rust_wooden_barricade.obj"
+dest_files=["res://.godot/imported/rust_wooden_barricade.obj-0d548c9d7f23a6779e245923bca3eac0.mesh", "res://.godot/imported/rust_wooden_barricade.obj-0d548c9d7f23a6779e245923bca3eac0.mesh"]
+
+[params]
+
+generate_tangents=true
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+optimize_mesh=true
+force_disable_mesh_compression=false

@@ -1,0 +1,22 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://bn2ay3w1fff4x"
+path="res://.godot/imported/rust_campfire.obj-19f332f261892770fa85a38e4c521fcd.mesh"
+
+[deps]
+
+files=["res://.godot/imported/rust_campfire.obj-19f332f261892770fa85a38e4c521fcd.mesh"]
+
+source_file="res://assets/models/rust_campfire.obj"
+dest_files=["res://.godot/imported/rust_campfire.obj-19f332f261892770fa85a38e4c521fcd.mesh", "res://.godot/imported/rust_campfire.obj-19f332f261892770fa85a38e4c521fcd.mesh"]
+
+[params]
+
+generate_tangents=true
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+optimize_mesh=true
+force_disable_mesh_compression=false

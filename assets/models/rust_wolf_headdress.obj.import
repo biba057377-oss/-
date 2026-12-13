@@ -1,0 +1,22 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://3uil6t3xj583"
+path="res://.godot/imported/rust_wolf_headdress.obj-1a89591bde4054389e87a6b44a9418a5.mesh"
+
+[deps]
+
+files=["res://.godot/imported/rust_wolf_headdress.obj-1a89591bde4054389e87a6b44a9418a5.mesh"]
+
+source_file="res://assets/models/rust_wolf_headdress.obj"
+dest_files=["res://.godot/imported/rust_wolf_headdress.obj-1a89591bde4054389e87a6b44a9418a5.mesh", "res://.godot/imported/rust_wolf_headdress.obj-1a89591bde4054389e87a6b44a9418a5.mesh"]
+
+[params]
+
+generate_tangents=true
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+optimize_mesh=true
+force_disable_mesh_compression=false
